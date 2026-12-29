@@ -1,0 +1,45 @@
+name: Extract Catatan Duitku PWA ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/extract-zip.yml"
+      - "Catatan_Duitku_PWA.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract ZIP into repository root
+        run: |
+          test -f Catatan_Duitku_PWA.zip
+          unzip -o Catatan_Duitku_PWA.zip -d .
+          test -f index.html
+          test -f manifest.json
+          test -f sw.js
+          test -f icon-192.png
+          test -f icon-512.png
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js icon-192.png icon-512.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Catatan Duitku PWA into repository root"
+            git push origin HEAD:main
+          else
+            echo "Extracted files already match repository root."
+          fi
